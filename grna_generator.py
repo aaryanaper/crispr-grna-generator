@@ -27,18 +27,22 @@ def find_grnas(sequence, mutation_pos, mutant_nt, window=40):
     mutation_idx = mutation_pos - 1
     wildtype_base = sequence[mutation_idx]
 
+    # Validate that the mutant nucleotide is differernt from the WT nucleotide at the given mutation locus.
     if wildtype_base == mutant_nt:
         raise ValueError("Mutant nucleotide must be different from the wild-type base")
 
     # Build mutant string by replacing the base at the mutation position
     mutant_sequence = sequence[:mutation_idx] + mutant_nt + sequence[mutation_idx + 1:]
 
-    # Search for PAMs near the mutation
+    # The search window is set to 40 nt both sides of the mutation locus.
+    # The max function is used to ensure that the start index is not negative
+    # The min function is used to ensure that the end index does not exceed the length of the DNA sequence.
     start = max(0, mutation_idx - window)
     end = min(len(mutant_sequence) - 2, mutation_idx + window + 1)
 
     candidates = []
 
+    # Search for PAMs near the mutation
     # PAM sequence is 3 nucleotides long, so we need to ensure that we don't go out of bounds when slicing
     for i in range(start, end):
         pam = mutant_sequence[i:i+3]
